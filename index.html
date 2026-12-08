@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>NFT & Stars Market — Animatsiyali Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* ==========================================================================
+       1. DIZAYN O'ZGARUVCHILARI (CSS CUSTOM PROPERTIES)
+       ========================================================================== */
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #0f1626;
+      --bg-elevated: #141e33;
+      --surface-card: rgba(20, 30, 51, 0.78);
+      --surface-card-hover: rgba(28, 42, 71, 0.92);
+      --surface-glass: rgba(15, 22, 38, 0.72);
+      --surface-input: rgba(10, 15, 28, 0.85);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --text-inverse: #061021;
+
+      --accent-blue: #3b82f6;
+      --accent-blue-bright: #60a5fa;
+      --accent-indigo: #6366f1;
+      --accent-purple: #a855f7;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --border-glow: rgba(96, 165, 250, 0.45);
+
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.58);
+      --shadow-glow: 0 0 28px rgba(59, 130, 246, 0.28);
+
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --anim-fast: 180ms;
+      --anim-base: 320ms;
+      --anim-slow: 560ms;
+      --anim-ambient: 9s;
+    }
+
+    /* ==========================================================================
+       2. ASOSIY KEYFRAME ANIMATSIYALAR
+       ========================================================================== */
+    @keyframes floatOrbSlow {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+      33% {
+        transform: translate3d(28px, -22px, 0) scale(1.08) rotate(6deg);
+      }
+      66% {
+        transform: translate3d(-22px, 18px, 0) scale(0.95) rotate(-5deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes floatOrbReverse {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(-32px, -26px, 0) scale(1.12);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes headerSlideDown {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -14px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes modalBackdropIn {
+      0% {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        backdrop-filter: blur(10px);
+      }
+    }
+
+    @keyframes modalSheetUp {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 32px, 0) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes pulseLiveDot {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+      }
+      50% {
+        transform: scale(1.18);
+        box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+      }
+    }
+
+    @keyframes shimmerSweep {
+      0% {
+        transform: translateX(-140%) skewX(-18deg);
+      }
+      60%, 100% {
+        transform: translateX(240%) skewX(-18deg);
+      }
+    }
+
+    @keyframes toastPopIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(-50%, 22px, 0) scale(0.9);
+      }
+      70% {
+        opacity: 1;
+        transform: translate3d(-50%, -3px, 0) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* ==========================================================================
+       3. RESET VA FON ANIMATSIYALI MUHIT
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.12), transparent 45%),
+                  var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 96px;
+      position: relative;
+    }
+
+    /* Fon suzuvchi yorug'lik sharlari */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(68px);
+      opacity: 0.42;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      top: -70px;
+      right: -60px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.55), rgba(6, 182, 212, 0.35));
+      animation: floatOrbSlow calc(var(--anim-ambient) * 1.4) ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 310px;
+      height: 310px;
+      bottom: 8%;
+      left: -90px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(99, 102, 241, 0.35));
+      animation: floatOrbReverse calc(var(--anim-ambient) * 1.6) ease-in-out infinite;
+    }
+
+    .orb-3 {
+      width: 200px;
+      height: 200px;
+      top: 46%;
+      right: -50px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(59, 130, 246, 0.25));
+      animation: floatOrbSlow calc(var(--anim-ambient) * 1.2) ease-in-out infinite reverse;
+    }
+
+    /* ==========================================================================
+       4. YUQORI PANEL (STICKY GLASS HEADER)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: headerSlideDown var(--anim-slow) var(--ease-out-expo) both;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan));
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite, gentleBob 3.6s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: shimmerSweep 3.2s var(--ease-smooth) infinite;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulseLiveDot 2s infinite;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. TUGMALAR VA INTERAKTIV EFFEKTlar
+       ========================================================================== */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition:
+        transform var(--anim-fast) var(--ease-spring),
+        box-shadow var(--anim-base) var(--ease-out-expo),
+        background var(--anim-base) var(--ease-smooth),
+        border-color var(--anim-base) var(--ease-smooth);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
+      user-select: none;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+      transform: translateX(-130%);
+      transition: transform 0.55s var(--ease-out-expo);
+      pointer-events: none;
+    }
+
+    .btn:hover::before {
+      transform: translateX(130%);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.38);
+    }
+
+    .btn:active {
+      transform: scale(0.95) translateY(0);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-xs);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: var(--text-inverse);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-ghost {
+      background: var(--surface-card);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-card-hover);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==========================================================================
+       6. BO'LIMLAR (TABS) VA SIRG'UVCHI INDIKATOR
+       ========================================================================== */
+    .tabs-wrapper {
+      position: relative;
+      z-index: 10;
+      padding: 12px 16px 6px;
+      animation: cardEntrance var(--anim-slow) var(--ease-out-expo) 80ms both;
+    }
+
+    .tabs-scroll {
+      position: relative;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 22, 38, 0.82);
+      border: 1px solid var(--border-subtle);
+      scrollbar-width: none;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.42);
+      transition:
+        transform var(--anim-base) var(--ease-spring),
+        width var(--anim-base) var(--ease-spring);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition:
+        color var(--anim-fast) var(--ease-smooth),
+        transform var(--anim-fast) var(--ease-spring);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       7. ASOSIY KONTEYNER, BANNER VA KARTOCHKALAR
+       ========================================================================== */
+    .main-container {
+      position: relative;
+      z-index: 5;
+      padding: 10px 16px 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(168, 85, 247, 0.14), rgba(6, 182, 212, 0.12));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      animation: cardEntrance var(--anim-slow) var(--ease-out-expo) 120ms both;
+      transition: transform var(--anim-base) var(--ease-out-expo), border-color var(--anim-base) var(--ease-smooth);
+    }
+
+    .hero-banner:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+    }
+
+    .hero-banner h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .hero-banner p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      transition: transform var(--anim-fast) var(--ease-spring);
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .product-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      animation: cardEntrance var(--anim-slow) var(--ease-out-expo) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+      transition:
+        transform var(--anim-base) var(--ease-spring),
+        background var(--anim-base) var(--ease-smooth),
+        border-color var(--anim-base) var(--ease-smooth),
+        box-shadow var(--anim-base) var(--ease-out-expo);
+    }
+
+    .product-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--accent-blue), var(--accent-purple));
+      opacity: 0;
+      transition: opacity var(--anim-base) var(--ease-smooth);
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px) scale(1.008);
+      background: var(--surface-card-hover);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-card:hover::after {
+      opacity: 1;
+    }
+
+    .product-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .product-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-xs);
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform var(--anim-fast) var(--ease-spring);
+    }
+
+    .product-card:hover .price-pill {
+      transform: scale(1.04);
+    }
+
+    /* ==========================================================================
+       8. TO'LOV KARTALARI BO'LIMI
+       ========================================================================== */
+    .cards-panel {
+      margin-top: 22px;
+      background: var(--surface-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      animation: cardEntrance var(--anim-slow) var(--ease-out-expo) 180ms both;
+    }
+
+    .cards-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cards-panel-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .bank-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(30, 41, 69, 0.92), rgba(17, 24, 39, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition:
+        transform var(--anim-base) var(--ease-spring),
+        border-color var(--anim-base) var(--ease-smooth),
+        box-shadow var(--anim-base) var(--ease-out-expo);
+    }
+
+    .bank-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .bank-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 10px 24px rgba(6, 182, 212, 0.16);
+    }
+
+    .bank-number {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #f8fafc;
+    }
+
+    .bank-holder {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: rgba(15, 22, 38, 0.55);
+      color: var(--text-muted);
+      font-size: 13px;
+      animation: cardEntrance var(--anim-base) var(--ease-out-expo) both;
+    }
+
+    /* ==========================================================================
+       9. MODAL OYNAMALAR, FORMLAR VA TOAST ANIMATSIYALARI
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: modalBackdropIn var(--anim-base) var(--ease-smooth) forwards;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      animation: modalSheetUp var(--anim-base) var(--ease-spring) both;
+    }
+
+    .modal-dialog.shake {
+      animation: shakeError 0.42s var(--ease-smooth);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-top h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-control {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition:
+        border-color var(--anim-fast) var(--ease-smooth),
+        box-shadow var(--anim-fast) var(--ease-smooth),
+        background var(--anim-fast) var(--ease-smooth);
+    }
+
+    .field-control:focus {
+      border-color: var(--accent-blue-bright);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    .admin-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .admin-box h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent-blue-bright);
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .admin-row:last-child {
+      border-bottom: none;
+    }
+
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate3d(-50%, 20px, 0);
+      z-index: 120;
+      max-width: 90vw;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #ffffff;
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      pointer-events: none;
+    }
+
+    .toast-banner.visible {
+      display: block;
+      animation: toastPopIn var(--anim-base) var(--ease-spring) forwards;
+    }
+
+    /* Foydalanuvchi animatsiya sozlamalarini hurmat qilish */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fon suzuvchi yorug'lik sharlari -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Yuqori panel -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-logo" id="brandBadge">NS</div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1 class="brand-title" id="storeTitle">NFT & Stars Market</h1>
+          <span class="live-pill"><span class="live-dot"></span>Manual</span>
+        </div>
+        <div class="brand-subtitle" id="userSessionLabel">Foydalanuvchi aniqlanmoqda...</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="openAdminModalBtn">🔐 Admin</button>
+    </div>
+  </header>
+
+  <!-- Bo'limlar (Tabs) -->
+  <nav class="tabs-wrapper" aria-label="Xizmat bo'limlari">
+    <div class="tabs-scroll" id="categoryTabsContainer">
+      <div class="tab-indicator" id="tabIndicator"></div>
+    </div>
+  </nav>
+
+  <!-- Asosiy sahifa mazmuni -->
+  <main class="main-container">
+    <section class="hero-banner" id="categoryHero">
+      <div>
+        <h2 id="heroTitle">Stars — Telegram Yulduzlar</h2>
+        <p id="heroSubtitle">Barcha narxlar va paketlar admin tomonidan qo'lda boshqariladi.</p>
+      </div>
+      <span class="count-badge" id="heroCountBadge">0 ta</span>
+    </section>
+
+    <div class="section-header">
+      <div class="section-title" id="activeCategoryHeading">Stars</div>
+      <span class="count-badge" id="categoryTotalLabel">0 ta xizmat</span>
+    </div>
+
+    <div class="items-list" id="productsGrid"></div>
+
+    <!-- To'lov kartalari -->
+    <section class="cards-panel" aria-label="To'lov kartalari">
+      <div class="cards-panel-header">
+        <h2>💳 To'lov kartalari (Admin kiritgan)</h2>
+        <span class="count-badge" id="cardsCountBadge">0 ta karta</span>
+      </div>
+      <div id="paymentCardsList"></div>
+    </section>
+  </main>
+
+  <!-- Buyurtma berish modali -->
+  <div class="modal-overlay" id="orderModalOverlay" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-dialog" id="orderModalDialog">
+      <div class="modal-top">
+        <h2 id="orderModalTitle">🛒 Buyurtma rasmiylashtirish</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModalById('orderModalOverlay')">✕</button>
+      </div>
+      <div class="admin-box" id="orderItemSummary"></div>
+      <div class="field-group">
+        <label class="field-label" for="orderContactInput">Telegram @username yoki telefon raqam</label>
+        <input type="text" class="field-control" id="orderContactInput" placeholder="@username yoki +998 90 123 45 67" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="orderNoteInput">Qo'shimcha izoh / Wallet / Muddat (ixtiyoriy)</label>
+        <input type="text" class="field-control" id="orderNoteInput" placeholder="Masalan: @my_username yoki 7 kunlik arenda" />
+      </div>
+      <button type="button" class="btn btn-success" style="width: 100%;" onclick="handleOrderSubmit()">
+        ✅ Buyurtmani yuborish
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin kirish modali -->
+  <div class="modal-overlay" id="adminLoginOverlay" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="modal-dialog" id="adminLoginDialog">
+      <div class="modal-top">
+        <h2 id="adminLoginTitle">🔐 Admin Panelga Kirish</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModalById('adminLoginOverlay')">✕</button>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+        Ruxsat etilgan Admin IDlar: <b>8200743488</b> va <b>8407013115</b>. Parol: <b>0319</b>.
+      </p>
+      <div class="field-group" id="manualAdminIdField">
+        <label class="field-label" for="adminIdInput">Telegram ID (brauzerda test qilish uchun)</label>
+        <input type="number" class="field-control" id="adminIdInput" placeholder="8200743488 yoki 8407013115" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="adminPassInput">Admin parol</label>
+        <input type="password" class="field-control" id="adminPassInput" placeholder="Parolni kiriting" />
+      </div>
+      <button type="button" class="btn" style="width: 100%;" onclick="handleAdminLogin()">
+        🔓 Kirishni tasdiqlash
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin boshqaruv paneli modali -->
+  <div class="modal-overlay" id="adminPanelOverlay" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+    <div class="modal-dialog" id="adminPanelDialog">
+      <div class="modal-top">
+        <h2 id="adminPanelTitle">⚙️ Admin Boshqaruv Paneli (Manual)</h2>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModalById('adminPanelOverlay')">✕</button>
+      </div>
+
+      <!-- Do'kon nomini o'zgartirish -->
+      <div class="admin-box">
+        <h3>🏪 Do'kon nomi</h3>
+        <div class="action-cluster">
+          <input type="text" class="field-control" id="adminShopTitleInput" style="flex: 1;" placeholder="Do'kon nomi" />
+          <button type="button" class="btn btn-sm btn-success" onclick="handleSaveShopTitle()">Saqlash</button>
+        </div>
+      </div>
+
+      <!-- Mahsulot / Xizmat qo'shish yoki tahrirlash -->
+      <div class="admin-box">
+        <h3 id="productEditorHeading">➕ Yangi mahsulot / xizmat qo'shish</h3>
+        <input type="hidden" id="editingProductId" />
+        <div class="field-group">
+          <label class="field-label" for="productCategorySelect">Bo'lim</label>
+          <select class="field-control" id="productCategorySelect">
+            <option value="Stars">Stars</option>
+            <option value="Premium">Premium</option>
+            <option value="NFT Arenda">NFT Arenda</option>
+            <option value="NFT Soislin">NFT Soislin</option>
+            <option value="NFT Username">NFT Username</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="productTitleInput">Nomi</label>
+          <input type="text" class="field-control" id="productTitleInput" placeholder="Masalan: 100 Stars yoki @vip_nft" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="productPriceInput">Narxi (qo'lda kiritiladi)</label>
+          <input type="text" class="field-control" id="productPriceInput" placeholder="Masalan: 25 000 so'm yoki $30" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="productDescInput">Tavsif (ixtiyoriy)</label>
+          <input type="text" class="field-control" id="productDescInput" placeholder="Qo'shimcha ma'lumot..." />
+        </div>
+        <div class="action-cluster">
+          <button type="button" class="btn btn-sm btn-success" onclick="handleSaveProduct()">💾 Saqlash</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="resetProductEditor()">🔄 Tozalash</button>
+        </div>
+      </div>
+
+      <!-- Mavjud mahsulotlar ro'yxati -->
+      <div class="admin-box">
+        <h3>📦 Mavjud mahsulotlar (<span id="adminProductsCount">0</span>)</h3>
+        <div id="adminProductsList"></div>
+      </div>
+
+      <!-- To'lov kartalari boshqaruvi -->
+      <div class="admin-box">
+        <h3>💳 To'lov kartalari boshqaruvi</h3>
+        <div class="field-group">
+          <label class="field-label" for="newCardNumberInput">Karta raqami</label>
+          <input type="text" class="field-control" id="newCardNumberInput" placeholder="8600 0000 0000 0000" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="newCardHolderInput">Karta egasi / Bank nomi</label>
+          <input type="text" class="field-control" id="newCardHolderInput" placeholder="Masalan: UZCARD — ADMIN KARTASI" />
+        </div>
+        <button type="button" class="btn btn-sm btn-success" onclick="handleAddCard()">➕ Karta qo'shish</button>
+        <div id="adminCardsList" style="margin-top: 10px;"></div>
+      </div>
+
+      <!-- Database-siz JSON eksport / import -->
+      <div class="admin-box">
+        <h3>📤 JSON Eksport / Import (Database-siz)</h3>
+        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+          Tashqi database ishlatilmaydi. Sozlamalarni nusxalash yoki boshqa qurilmaga yuklash uchun JSON'dan foydalaning.
+        </p>
+        <textarea class="field-control" id="jsonTransferBox" rows="4" placeholder='{"storeName": "...", "items": [...], "cards": [...]}'></textarea>
+        <div class="action-cluster" style="margin-top: 8px;">
+          <button type="button" class="btn btn-sm" onclick="handleExportJson()">📤 JSON Chiqarish</button>
+          <button type="button" class="btn btn-sm btn-warning" onclick="handleImportJson()">📥 JSON Yuklash</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="handleResetDefaults()">♻️ Standartga qaytarish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast bildirishnoma -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+  <script>
+    /* ==========================================================================
+       10. KONFIGURATSIYA VA BOSHlang'ICH MA'LUMOTLAR (NO-DB)
+       ========================================================================== */
+    const ALLOWED_ADMIN_IDS = [8200743488, 8407013115];
+    const ADMIN_SECRET_PASS = "0319";
+    const LOCAL_STORAGE_KEY = "tg_miniapp_animated_manual_v2";
+
+    const CATEGORY_LIST = [
+      { key: "Stars", icon: "⭐", subtitle: "Telegram Stars paketlari — qo'lda kiritilgan narxlar" },
+      { key: "Premium", icon: "💎", subtitle: "Telegram Premium obunalari — tezkor rasmiylashtirish" },
+      { key: "NFT Arenda", icon: "🖼", subtitle: "NFT ijara (arenda) xizmatlari — kelishilgan muddatda" },
+      { key: "NFT Soislin", icon: "📦", subtitle: "NFT Soislin paketlari — qo'lda boshqariladigan katalog" },
+      { key: "NFT Username", icon: "🔗", subtitle: "NFT Username'lar — savdo va kelishuv asosida" }
+    ];
+
+    const INITIAL_APP_STATE = {
+      storeName: "NFT & Stars Market",
+      items: [
+        { id: 101, category: "Stars", title: "50 Telegram Stars", price: "13 000 so'm", desc: "Tezkor yuborish, qo'lda boshqariladi" },
+        { id: 102, category: "Stars", title: "100 Telegram Stars", price: "25 000 so'm", desc: "Eng ommabop Stars to'plami" },
+        { id: 103, category: "Stars", title: "500 Telegram Stars", price: "120 000 so'm", desc: "Katta paket" },
+        { id: 201, category: "Premium", title: "Telegram Premium (1 oy)", price: "45 000 so'm", desc: "1 oylik rasmiy obuna" },
+        { id: 202, category: "Premium", title: "Telegram Premium (3 oy)", price: "125 000 so'm", desc: "3 oylik qulay narx" },
+        { id: 301, category: "NFT Arenda", title: "NFT Arenda — 3 kun", price: "15 000 so'm", desc: "3 kunlik ijara xizmati" },
+        { id: 302, category: "NFT Arenda", title: "NFT Arenda — 7 kun", price: "30 000 so'm", desc: "7 kunlik ijara xizmati" },
+        { id: 401, category: "NFT Soislin", title: "NFT Soislin — Standart", price: "85 000 so'm", desc: "Standart Soislin paketi" },
+        { id: 402, category: "NFT Soislin", title: "NFT Soislin — VIP", price: "190 000 so'm", desc: "VIP Soislin paketi" },
+        { id: 501, category: "NFT Username", title: "@premium_nft", price: "$45", desc: "NFT Username taklifi" },
+        { id: 502, category: "NFT Username", title: "@rare_handle", price: "$90", desc: "Noyob NFT Username" }
+      ],
+      cards: [
+        { id: 1, number: "8600 0000 0000 0000", holder: "UZCARD — ADMIN 1 KARTASI" },
+        { id: 2, number: "9860 0000 0000 0000", holder: "HUMO — ADMIN 2 KARTASI" }
+      ]
+    };
+
+    let appState = hydrateState();
+    let currentCategory = CATEGORY_LIST[0].key;
+    let pendingOrderItem = null;
+    let isAdminAuthorized = false;
+    let toastTimerId = null;
+
+    const tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tgWebApp) {
+      try {
+        tgWebApp.ready();
+        tgWebApp.expand();
+      } catch (err) {
+        console.warn("Telegram WebApp init ogohlantirishi:", err);
+      }
+    }
+
+    /* ==========================================================================
+       11. XOTIRA (LOCALSTORAGE) VA HOLATNI BOSHQARISH
+       ========================================================================== */
+    function cloneInitialState() {
+      return JSON.parse(JSON.stringify(INITIAL_APP_STATE));
+    }
+
+    function hydrateState() {
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return cloneInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return cloneInitialState();
+        return {
+          storeName: typeof parsed.storeName === "string" && parsed.storeName.trim()
+            ? parsed.storeName.trim()
+            : INITIAL_APP_STATE.storeName,
+          items: Array.isArray(parsed.items) ? parsed.items : [],
+          cards: Array.isArray(parsed.cards) ? parsed.cards : []
+        };
+      } catch (err) {
+        console.error("localStorage o'qishda xato:", err);
+        return cloneInitialState();
+      }
+    }
+
+    function persistAndRender() {
+      try {
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error("localStorage saqlashda xato:", err);
+      }
+      renderFullInterface();
+    }
+
+    function detectTelegramUserId() {
+      if (
+        tgWebApp &&
+        tgWebApp.initDataUnsafe &&
+        tgWebApp.initDataUnsafe.user &&
+        typeof tgWebApp.initDataUnsafe.user.id === "number"
+      ) {
+        return tgWebApp.initDataUnsafe.user.id;
+      }
+      return null;
+    }
+
+    function detectTelegramUserName() {
+      if (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user) {
+        const u = tgWebApp.initDataUnsafe.user;
+        return u.first_name || u.username || `ID:${u.id}`;
+      }
+      return null;
+    }
+
+    /* ==========================================================================
+       12. ANIMATSIYALI TOAST, MODAL VA XAVFSIZLIK YORDAMCHILARI
+       ========================================================================== */
+    function showAnimatedToast(message) {
+      const toastEl = document.getElementById("toastBanner");
+      if (!toastEl) return;
+      toastEl.textContent = String(message);
+      toastEl.classList.remove("visible");
+      void toastEl.offsetWidth;
+      toastEl.classList.add("visible");
+
+      if (toastTimerId) {
+        clearTimeout(toastTimerId);
+      }
+      toastTimerId = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 2500);
+    }
+
+    function openModalById(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add("open");
+    }
+
+    function closeModalById(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove("open");
+    }
+
+    function triggerDialogShake(dialogId) {
+      const dlg = document.getElementById(dialogId);
+      if (!dlg) return;
+      dlg.classList.remove("shake");
+      void dlg.offsetWidth;
+      dlg.classList.add("shake");
+    }
+
+    function escapeHtml(input) {
+      return String(input ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsSingle(input) {
+      return String(input ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
+    }
+
+    function copyToClipboardWithToast(text, label = "Nusxalandi!") {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text)
+          .then(() => showAnimatedToast(label))
+          .catch(() => showAnimatedToast(`${label} (${text})`));
+      } else {
+        showAnimatedToast(`${label} (${text})`);
+      }
+    }
+
+    /* ==========================================================================
+       13. INTERFEYSNI CHIZISH (HEADER, TABS, MAHSULOTLAR, KARTALAR)
+       ========================================================================== */
+    function renderHeaderBar() {
+      const titleEl = document.getElementById("storeTitle");
+      const badgeEl = document.getElementById("brandBadge");
+      const statusEl = document.getElementById("userSessionLabel");
+
+      if (titleEl) {
+        titleEl.textContent = appState.storeName;
+      }
+      if (badgeEl) {
+        const words = appState.storeName.trim().split(/\s+/);
+        const initials = words.length >= 2
+          ? (words[0][0] + words[1][0]).toUpperCase()
+          : appState.storeName.slice(0, 2).toUpperCase() || "NS";
+        badgeEl.textContent = initials;
+      }
+
+      const uid = detectTelegramUserId();
+      const uname = detectTelegramUserName();
+      if (statusEl) {
+        if (uid) {
+          const isAdm = ALLOWED_ADMIN_IDS.includes(uid);
+          statusEl.textContent = `${uname || "Foydalanuvchi"} • ID: ${uid}${isAdm ? " (Admin)" : ""}`;
+        } else {
+          statusEl.textContent = "Brauzer rejimi • Qo'lda boshqaruv";
+        }
+      }
+    }
+
+    function positionTabIndicator() {
+      const scrollWrap = document.getElementById("categoryTabsContainer");
+      const indicator = document.getElementById("tabIndicator");
+      const activeBtn = scrollWrap ? scrollWrap.querySelector(".tab-btn.active") : null;
+      if (!scrollWrap || !indicator || !activeBtn) return;
+
+      const leftOffset = activeBtn.offsetLeft;
+      const widthVal = activeBtn.offsetWidth;
+      indicator.style.width = `${widthVal}px`;
+      indicator.style.transform = `translate3d(${leftOffset - 5}px, 0, 0)`;
+
+      activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabsContainer");
+      const indicator = document.getElementById("tabIndicator");
+      if (!container || !indicator) return;
+
+      container.innerHTML = "";
+      container.appendChild(indicator);
+
+      CATEGORY_LIST.forEach((catObj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = catObj.key === currentCategory;
+        btn.className = "tab-btn" + (isActive ? " active" : "");
+        btn.innerHTML = `<span>${catObj.icon}</span><span>${escapeHtml(catObj.key)}</span>`;
+        btn.addEventListener("click", () => {
+          currentCategory = catObj.key;
+          renderCategoryTabs();
+          renderHeroAndProducts();
+        });
+        container.appendChild(btn);
+      });
+
+      requestAnimationFrame(() => {
+        positionTabIndicator();
+      });
+    }
+
+    function renderHeroAndProducts() {
+      const catMeta = CATEGORY_LIST.find((c) => c.key === currentCategory) || CATEGORY_LIST[0];
+      const filteredItems = appState.items.filter((i) => i.category === currentCategory);
+
+      const heroTitle = document.getElementById("heroTitle");
+      const heroSub = document.getElementById("heroSubtitle");
+      const heroBadge = document.getElementById("heroCountBadge");
+      const headingEl = document.getElementById("activeCategoryHeading");
+      const totalLabel = document.getElementById("categoryTotalLabel");
+      const gridEl = document.getElementById("productsGrid");
+
+      if (heroTitle) heroTitle.textContent = `${catMeta.icon} ${catMeta.key}`;
+      if (heroSub) heroSub.textContent = catMeta.subtitle;
+      if (heroBadge) heroBadge.textContent = `${filteredItems.length} ta`;
+      if (headingEl) headingEl.textContent = `${catMeta.icon} ${catMeta.key} ro'yxati`;
+      if (totalLabel) totalLabel.textContent = `${filteredItems.length} ta xizmat`;
+
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+
+      if (filteredItems.length === 0) {
+        gridEl.innerHTML = `
+          <div class="empty-state">
+            <b>"${escapeHtml(currentCategory)}"</b> bo'limida hozircha mahsulot kiritilmagan.<br/>
+            Admin panel orqali qo'lda qo'shishingiz mumkin.
+          </div>
+        `;
+        return;
+      }
+
+      filteredItems.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.style.setProperty("--i", String(idx));
+
+        card.innerHTML = `
+          <div class="product-info">
+            <div class="product-title">${escapeHtml(item.title)}</div>
+            ${item.desc ? `<div class="product-desc">${escapeHtml(item.desc)}</div>` : `<div class="product-desc">Qo'lda boshqariladigan xizmat</div>`}
+            <span class="price-pill">💰 ${escapeHtml(item.price)}</span>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="openOrderForProduct(${item.id})">
+            Buyurtma
+          </button>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    function renderPaymentCardsSection() {
+      const listEl = document.getElementById("paymentCardsList");
+      const badgeEl = document.getElementById("cardsCountBadge");
+      if (badgeEl) {
+        badgeEl.textContent = `${appState.cards.length} ta karta`;
+      }
+      if (!listEl) return;
+
+      listEl.innerHTML = "";
+      if (appState.cards.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            To'lov kartalari hali kiritilmagan. Admin paneldan karta qo'shing.
+          </div>
+        `;
+        return;
+      }
+
+      appState.cards.forEach((card, idx) => {
+        const row = document.createElement("div");
+        row.className = "bank-card";
+        row.style.animation = `cardEntrance var(--anim-base) var(--ease-out-expo) ${idx * 50}ms both`;
+        row.innerHTML = `
+          <div>
+            <div class="bank-number">${escapeHtml(card.number)}</div>
+            <div class="bank-holder">${escapeHtml(card.holder)}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="copyToClipboardWithToast('${escapeJsSingle(card.number)}', 'Karta nusxalandi!')">
+            📋 Nusxa
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    /* ==========================================================================
+       14. BUYURTMA BERISH MANTIQI
+       ========================================================================== */
+    function openOrderForProduct(itemId) {
+      const found = appState.items.find((i) => i.id === itemId);
+      if (!found) {
+        showAnimatedToast("Mahsulot topilmadi!");
+        return;
+      }
+      pendingOrderItem = found;
+
+      const summaryEl = document.getElementById("orderItemSummary");
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div><b>Bo'lim:</b> ${escapeHtml(found.category)}</div>
+          <div><b>Xizmat:</b> ${escapeHtml(found.title)}</div>
+          <div><b>Narx:</b> <span style="color: var(--accent-blue-bright); font-weight: 700;">${escapeHtml(found.price)}</span></div>
+        `;
+      }
+
+      const contactInput = document.getElementById("orderContactInput");
+      const noteInput = document.getElementById("orderNoteInput");
+      if (contactInput) contactInput.value = "";
+      if (noteInput) noteInput.value = "";
+
+      openModalById("orderModalOverlay");
+    }
+
+    function handleOrderSubmit() {
+      if (!pendingOrderItem) return;
+      const contactEl = document.getElementById("orderContactInput");
+      const noteEl = document.getElementById("orderNoteInput");
+      const contactVal = contactEl ? contactEl.value.trim() : "";
+      const noteVal = noteEl ? noteEl.value.trim() : "";
+
+      if (!contactVal) {
+        triggerDialogShake("orderModalDialog");
+        showAnimatedToast("Iltimos, aloqa (@username yoki raqam) kiriting!");
+        return;
+      }
+
+      const payload = {
+        type: "order",
+        category: pendingOrderItem.category,
+        title: pendingOrderItem.title,
+        price: pendingOrderItem.price,
+        contact: contactVal,
+        note: noteVal
+      };
+
+      if (tgWebApp && typeof tgWebApp.sendData === "function") {
+        try {
+          tgWebApp.sendData(JSON.stringify(payload));
+        } catch (err) {
+          console.error("tg.sendData xatosi:", err);
+        }
+      }
+
+      closeModalById("orderModalOverlay");
+      showAnimatedToast("Buyurtma yuborildi! To'lovni kartalarga o'tkazing.");
+      pendingOrderItem = null;
+    }
+
+    /* ==========================================================================
+       15. ADMIN KIRISH VA MANUAL BOSHQARUV PANELI
+       ========================================================================== */
+    document.getElementById("openAdminModalBtn").addEventListener("click", () => {
+      if (isAdminAuthorized) {
+        renderAdminControls();
+        openModalById("adminPanelOverlay");
+        return;
+      }
+
+      const detectedId = detectTelegramUserId();
+      const manualIdGroup = document.getElementById("manualAdminIdField");
+      const idInput = document.getElementById("adminIdInput");
+      const passInput = document.getElementById("adminPassInput");
+
+      if (manualIdGroup) {
+        manualIdGroup.style.display = detectedId ? "none" : "block";
+      }
+      if (idInput) idInput.value = detectedId ? String(detectedId) : "";
+      if (passInput) passInput.value = "";
+
+      openModalById("adminLoginOverlay");
+    });
+
+    function handleAdminLogin() {
+      const detectedId = detectTelegramUserId();
+      const manualIdVal = Number(document.getElementById("adminIdInput").value);
+      const effectiveAdminId = detectedId || manualIdVal;
+      const enteredPass = (document.getElementById("adminPassInput").value || "").trim();
+
+      if (!ALLOWED_ADMIN_IDS.includes(effectiveAdminId)) {
+        triggerDialogShake("adminLoginDialog");
+        showAnimatedToast("Ruxsat etilmagan Admin ID! (8200743488 / 8407013115)");
+        return;
+      }
+
+      if (enteredPass !== ADMIN_SECRET_PASS) {
+        triggerDialogShake("adminLoginDialog");
+        showAnimatedToast("Admin parol noto'g'ri!");
+        return;
+      }
+
+      isAdminAuthorized = true;
+      closeModalById("adminLoginOverlay");
+      renderAdminControls();
+      openModalById("adminPanelOverlay");
+      showAnimatedToast("Admin panelga muvaffaqiyatli kirdingiz!");
+    }
+
+    function renderAdminControls() {
+      const shopInput = document.getElementById("adminShopTitleInput");
+      const countSpan = document.getElementById("adminProductsCount");
+      const productsBox = document.getElementById("adminProductsList");
+      const cardsBox = document.getElementById("adminCardsList");
+
+      if (shopInput) shopInput.value = appState.storeName;
+      if (countSpan) countSpan.textContent = String(appState.items.length);
+
+      if (productsBox) {
+        productsBox.innerHTML = "";
+        if (appState.items.length === 0) {
+          productsBox.innerHTML = `<div style="font-size: 12px; color: var(--text-muted);">Hozircha mahsulot yo'q.</div>`;
+        } else {
+          appState.items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "admin-row";
+            row.innerHTML = `
+              <div style="min-width: 0; flex: 1;">
+                <b>[${escapeHtml(item.category)}]</b> ${escapeHtml(item.title)} — <b>${escapeHtml(item.price)}</b>
+              </div>
+              <div class="action-cluster">
+                <button type="button" class="btn btn-sm btn-warning" onclick="startEditProduct(${item.id})">✏️</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="removeProductById(${item.id})">🗑</button>
+              </div>
+            `;
+            productsBox.appendChild(row);
+          });
+        }
+      }
+
+      if (cardsBox) {
+        cardsBox.innerHTML = "";
+        if (appState.cards.length === 0) {
+          cardsBox.innerHTML = `<div style="font-size: 12px; color: var(--text-muted);">Hozircha karta yo'q.</div>`;
+        } else {
+          appState.cards.forEach((card) => {
+            const row = document.createElement("div");
+            row.className = "admin-row";
+            row.innerHTML = `
+              <div style="min-width: 0; flex: 1;">
+                <b>${escapeHtml(card.number)}</b> — ${escapeHtml(card.holder)}
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" onclick="removeCardById(${card.id})">🗑</button>
+            `;
+            cardsBox.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function handleSaveShopTitle() {
+      const val = (document.getElementById("adminShopTitleInput").value || "").trim();
+      if (!val) {
+        showAnimatedToast("Do'kon nomini kiriting!");
+        return;
+      }
+      appState.storeName = val;
+      persistAndRender();
+      showAnimatedToast("Do'kon nomi yangilandi!");
+    }
+
+    function handleSaveProduct() {
+      const editIdVal = Number(document.getElementById("editingProductId").value);
+      const categoryVal = document.getElementById("productCategorySelect").value;
+      const titleVal = (document.getElementById("productTitleInput").value || "").trim();
+      const priceVal = (document.getElementById("productPriceInput").value || "").trim();
+      const descVal = (document.getElementById("productDescInput").value || "").trim();
+
+      if (!titleVal || !priceVal) {
+        triggerDialogShake("adminPanelDialog");
+        showAnimatedToast("Mahsulot nomi va narxini kiriting!");
+        return;
+      }
+
+      if (editIdVal) {
+        const idx = appState.items.findIndex((i) => i.id === editIdVal);
+        if (idx !== -1) {
+          appState.items[idx] = {
+            id: editIdVal,
+            category: categoryVal,
+            title: titleVal,
+            price: priceVal,
+            desc: descVal
+          };
+          showAnimatedToast("Mahsulot yangilandi!");
+        }
+      } else {
+        const createdItem = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          category: categoryVal,
+          title: titleVal,
+          price: priceVal,
+          desc: descVal
+        };
+        appState.items.push(createdItem);
+        showAnimatedToast("Yangi mahsulot qo'shildi!");
+      }
+
+      currentCategory = categoryVal;
+      resetProductEditor();
+      persistAndRender();
+      renderAdminControls();
+    }
+
+    function startEditProduct(itemId) {
+      const found = appState.items.find((i) => i.id === itemId);
+      if (!found) return;
+
+      document.getElementById("editingProductId").value = String(found.id);
+      document.getElementById("productCategorySelect").value = found.category;
+      document.getElementById("productTitleInput").value = found.title;
+      document.getElementById("productPriceInput").value = found.price;
+      document.getElementById("productDescInput").value = found.desc || "";
+      document.getElementById("productEditorHeading").textContent = "✏️ Mahsulotni tahrirlash";
+      showAnimatedToast("Tahrirlash rejimi yoqildi");
+    }
+
+    function removeProductById(itemId) {
+      appState.items = appState.items.filter((i) => i.id !== itemId);
+      persistAndRender();
+      renderAdminControls();
+      showAnimatedToast("Mahsulot o'chirildi!");
+    }
+
+    function resetProductEditor() {
+      document.getElementById("editingProductId").value = "";
+      document.getElementById("productTitleInput").value = "";
+      document.getElementById("productPriceInput").value = "";
+      document.getElementById("productDescInput").value = "";
+      document.getElementById("productEditorHeading").textContent = "➕ Yangi mahsulot / xizmat qo'shish";
+    }
+
+    function handleAddCard() {
+      const numVal = (document.getElementById("newCardNumberInput").value || "").trim();
+      const holderVal = (document.getElementById("newCardHolderInput").value || "").trim();
+
+      if (!numVal || !holderVal) {
+        triggerDialogShake("adminPanelDialog");
+        showAnimatedToast("Karta raqami va egasini kiriting!");
+        return;
+      }
+
+      appState.cards.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        number: numVal,
+        holder: holderVal
+      });
+
+      document.getElementById("newCardNumberInput").value = "";
+      document.getElementById("newCardHolderInput").value = "";
+      persistAndRender();
+      renderAdminControls();
+      showAnimatedToast("To'lov kartasi qo'shildi!");
+    }
+
+    function removeCardById(cardId) {
+      appState.cards = appState.cards.filter((c) => c.id !== cardId);
+      persistAndRender();
+      renderAdminControls();
+      showAnimatedToast("Karta o'chirildi!");
+    }
+
+    function handleExportJson() {
+      const box = document.getElementById("jsonTransferBox");
+      if (!box) return;
+      box.value = JSON.stringify(appState, null, 2);
+      showAnimatedToast("JSON ma'lumot tayyorlandi!");
+    }
+
+    function handleImportJson() {
+      const box = document.getElementById("jsonTransferBox");
+      if (!box) return;
+      try {
+        const parsed = JSON.parse(box.value.trim());
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("Invalid root");
+        }
+        appState = {
+          storeName: typeof parsed.storeName === "string" && parsed.storeName.trim()
+            ? parsed.storeName.trim()
+            : appState.storeName,
+          items: Array.isArray(parsed.items) ? parsed.items : [],
+          cards: Array.isArray(parsed.cards) ? parsed.cards : []
+        };
+        persistAndRender();
+        renderAdminControls();
+        showAnimatedToast("JSON muvaffaqiyatli yuklandi!");
+      } catch (err) {
+        triggerDialogShake("adminPanelDialog");
+        showAnimatedToast("JSON formati noto'g'ri!");
+      }
+    }
+
+    function handleResetDefaults() {
+      appState = cloneInitialState();
+      persistAndRender();
+      renderAdminControls();
+      showAnimatedToast("Standart ma'lumotlar tiklandi!");
+    }
+
+    /* ==========================================================================
+       16. HODISALAR VA DASTLABKI ISHGA TUSHIRISH
+       ========================================================================== */
+    window.addEventListener("resize", () => {
+      positionTabIndicator();
+    });
+
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (evt) => {
+        if (evt.target === overlay) {
+          overlay.classList.remove("open");
+        }
+      });
+    });
+
+    function renderFullInterface() {
+      renderHeaderBar();
+      renderCategoryTabs();
+      renderHeroAndProducts();
+      renderPaymentCardsSection();
+    }
+
+    renderFullInterface();
+  </script>
+</body>
+</html>
